@@ -1,16 +1,27 @@
-from datetime import date 
+import os 
+from datetime import date
+from dotenv import load_dotenv
+
 from flask import Flask, render_template, request, session, redirect, flash
 from database import (consultar_tarefas, inserir_tarefa, buscar_tarefa,
                       concluir_tarefa, alterar_tarefa, apagar_tarefa, reabrir_tarefa)
 
+
+load_dotenv()
+
+app = Flask(__name__, static_folder="public", static_url_path="")
+
+app.secret_key = os.environ["SECRET_KEY"]
+ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
+ADMIN_SENHA = os.environ["ADMIN_SENHA"]
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE") == "1",
+)
+
 CATEGORIAS=["Escola","Trabalho", "Projetos", "Pessoal", "Saúde", "Outros"]
-
-app = Flask(__name__)
-app.secret_key = "joaopaulo"
-
-# Dados de acesso do ADMIN
-ADMIN_EMAIL = "emanuoliverneves@gmail.com"
-ADMIN_SENHA = "123456"
 
 # -----------------------------------------
 # Função de verificação
@@ -99,7 +110,6 @@ def adicionar():
     else:
         flash("Não foi posssível salvar. Confira a conexão com o banco.")
     return redirect("/")
-
 
 # --------------------------------------
 # Rota concluir tarefa

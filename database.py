@@ -1,19 +1,24 @@
-import mysql.connector
-from mysql.connector import Error
+import os
+import psycopg
+from psycopg import Error 
+from psycopg.rows import dict_row
+from dotenv import load_dotenv
 
+# Lê o arquivo .env e injeta os valores no os.environ
+load_dotenv()
 
 def conectar(): #TENTA SE CONECTAR AO BANCO DE DADOS
     try:
-        conexao = mysql.connector.connect(
-        host="localhost", #ENDEREÇO LOCAL (NÃO É NA NUVEM)
-        user="root", #USUÁRIO
-        password="senai", #SENHA
-        database="estodolist" #DATABASE CRIADO ANTERIORMENTE
-        )
+       conexao = psycopg.connect(
+            os.environ["DATABASE_URL"],
+            row_factory=dict_row,
+            prepare_threshold=None,
+            connect_timeout=10,
+          )
+       cursor = conexao.cursor()
 
-        cursor = conexao.cursor(dictionary=True) #SE DER CERTO ELE CRIA UM CURSOR 
         #RETORNA DUAS INFORMAÇÕES:CONVEXÃO E CURSOR 
-        return conexao,cursor
+       return conexao,cursor
     except Error as erro:
         print(f"ERRO! Falha ao se conectar com o banco de dados: {erro}")
         return None, None 
